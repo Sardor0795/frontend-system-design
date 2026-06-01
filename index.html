@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Complete Frontend System Design Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0a0e1a; --panel: #121829; --panel2: #182033; --panel3: #243049;
+  --acc: #38bdf8; --acc2: #fb923c; --acc3: #4ade80; --acc4: #facc15; --acc5: #f87171; --acc6: #c084fc;
+  --txt: #e8edf6; --txt2: #94a3b8; --txt3: #cbd5e1; --border: #25304a;
+  --code: #070a13;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--txt); line-height: 1.7;
+  background-image: radial-gradient(circle at 1px 1px, rgba(56,189,248,.04) 1px, transparent 0); background-size: 32px 32px; }
+
+#shell { display: flex; min-height: 100vh; }
+#sidebar { width: 285px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 0; }
+.brand { padding: 0 22px 18px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.brand .kicker { font-size: 11px; letter-spacing: 3px; color: var(--acc); text-transform: uppercase; font-weight: 700; }
+.brand h1 { font-size: 18px; font-weight: 800; margin-top: 4px; line-height: 1.3; }
+.brand .sub { font-size: 12px; color: var(--txt2); margin-top: 6px; }
+.nav-group { padding: 8px 0; }
+.nav-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--txt2); padding: 6px 22px; }
+.nav-link { display: block; padding: 8px 22px; color: var(--txt2); text-decoration: none; font-size: 13px; border-left: 3px solid transparent; transition: all .15s; }
+.nav-link:hover { background: rgba(56,189,248,.06); color: var(--txt3); }
+.nav-link.active { background: rgba(56,189,248,.1); color: var(--acc); border-left-color: var(--acc); font-weight: 600; }
+.nav-link .n { display: inline-block; width: 26px; color: var(--acc2); font-family: 'Fira Code', monospace; font-size: 12px; }
+
+#main { flex: 1; max-width: 900px; margin: 0 auto; padding: 0 0 120px; }
+.topbar { position: sticky; top: 0; background: rgba(10,14,26,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 14px 40px; z-index: 50; display: flex; align-items: center; gap: 16px; }
+.topbar .prog-wrap { flex: 1; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+.topbar .prog-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .3s; }
+.topbar .prog-txt { font-size: 12px; color: var(--txt2); font-family: 'Fira Code', monospace; white-space: nowrap; }
+
+section { padding: 48px 40px 0; scroll-margin-top: 70px; }
+.tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--acc); font-weight: 700; }
+section h2 { font-size: 30px; font-weight: 800; margin: 8px 0 6px; line-height: 1.2; }
+section h2 .emoji { margin-right: 8px; }
+.intro { font-size: 16px; color: var(--txt2); border-left: 3px solid var(--acc); padding-left: 16px; margin: 18px 0 28px; }
+h3 { font-size: 21px; font-weight: 700; margin: 38px 0 12px; color: #fff; }
+h3::before { content: "› "; color: var(--acc2); }
+h4 { font-size: 16px; font-weight: 600; margin: 24px 0 8px; color: var(--acc); }
+p { color: var(--txt3); margin-bottom: 14px; font-size: 15px; }
+p strong, li strong { color: #fff; font-weight: 600; }
+ul, ol { margin: 0 0 16px 22px; }
+li { color: var(--txt3); margin-bottom: 7px; font-size: 15px; }
+code { font-family: 'Fira Code', monospace; background: var(--panel3); color: var(--acc); padding: 2px 7px; border-radius: 5px; font-size: 13px; }
+
+.analogy { background: linear-gradient(135deg, rgba(251,146,60,.07), rgba(56,189,248,.05)); border: 1px solid rgba(251,146,60,.22); border-radius: 12px; padding: 18px 22px; margin: 18px 0; }
+.analogy .label { font-size: 12px; font-weight: 700; color: var(--acc2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.analogy p { margin-bottom: 0; }
+
+.code { background: var(--code); border: 1px solid var(--border); border-radius: 12px; margin: 16px 0 24px; overflow: hidden; }
+.code .head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--panel2); border-bottom: 1px solid var(--border); }
+.code .lang { font-size: 11px; letter-spacing: 1px; color: var(--acc); font-family: 'Fira Code', monospace; }
+.code .copy { font-size: 11px; color: var(--txt2); background: none; border: 1px solid var(--border); border-radius: 5px; padding: 3px 10px; cursor: pointer; font-family: 'Fira Code', monospace; transition: all .15s; }
+.code .copy:hover { background: var(--panel3); color: var(--txt); }
+.code pre { padding: 18px 20px; overflow-x: auto; margin: 0; }
+.code code { background: none; color: var(--txt); padding: 0; font-size: 13px; line-height: 1.75; display: block; }
+.dir { color: var(--acc); } .file { color: var(--txt3); } .cmt { color: #54607a; font-style: italic; }
+.kw{color:#c792ea}.fn{color:#82aaff}.str{color:#c3e88d}.num{color:#f78c6c}.op{color:#89ddff}.pr{color:#80cbc4}.tg{color:#f07178}.var{color:#e8edf6}.obj{color:#ffcb6b}
+.hl { color: var(--acc); font-weight: 600; }
+
+.note { border-radius: 12px; padding: 14px 18px; margin: 16px 0; border-left: 4px solid; display: flex; gap: 12px; align-items: flex-start; }
+.note .ico { font-size: 18px; flex-shrink: 0; }
+.note .body { font-size: 14px; }
+.note.info { background: rgba(56,189,248,.07); border-color: var(--acc); }
+.note.warn { background: rgba(250,204,21,.08); border-color: var(--acc4); }
+.note.ok { background: rgba(74,222,128,.08); border-color: var(--acc3); }
+.note.pro { background: rgba(192,132,252,.08); border-color: var(--acc6); }
+.note.bad { background: rgba(248,113,113,.08); border-color: var(--acc5); }
+
+table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 14px; }
+th { text-align: left; padding: 10px 14px; background: var(--panel2); border: 1px solid var(--border); color: var(--acc); font-weight: 600; }
+td { padding: 9px 14px; border: 1px solid var(--border); color: var(--txt3); vertical-align: top; }
+tr:hover td { background: rgba(255,255,255,.02); }
+.y { color: var(--acc3); font-weight: 600; } .nn { color: var(--acc5); } .mid { color: var(--acc4); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 14px; margin: 16px 0 24px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.card h5 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.card ul { margin: 0 0 0 18px; } .card li { font-size: 13px; margin-bottom: 5px; }
+
+.metric { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 12px; margin: 16px 0 24px; }
+.mbox { background: var(--panel2); border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border); }
+.mbox .ml { font-size: 12px; color: var(--txt2); }
+.mbox .mv { font-size: 22px; font-weight: 700; color: var(--acc); margin-top: 4px; }
+.mbox .md { font-size: 11px; color: var(--txt2); margin-top: 4px; }
+
+.ex { background: var(--panel); border: 1px solid var(--acc6); border-radius: 14px; padding: 22px; margin: 28px 0; }
+.ex .eh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ex .enum { background: var(--acc6); color: #0a0e1a; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; font-family: 'Fira Code', monospace; }
+.ex .etitle { font-size: 17px; font-weight: 700; color: #fff; }
+.ex .edesc { font-size: 14px; color: var(--txt2); margin-bottom: 14px; }
+.ex ul { list-style: none; margin: 0; padding: 0; }
+.ex li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.ex li:last-child { border-bottom: none; }
+.chk { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all .15s; margin-top: 1px; }
+.chk.done { background: var(--acc3); border-color: var(--acc3); color: #0a0e1a; }
+.ex li.done span:last-child { text-decoration: line-through; color: var(--txt2); }
+
+.divider { height: 1px; background: var(--border); margin: 40px 0; }
+.up { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--acc); text-decoration: none; }
+
+@media (max-width: 860px) {
+  #sidebar { display: none; }
+  section { padding: 32px 18px 0; }
+  .topbar { padding: 12px 18px; }
+  section h2 { font-size: 24px; }
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--panel3); border-radius: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+</style>
+</head>
+<body>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="kicker">Frontend · SYSTEM DESIGN</div>
+      <h1>The Complete Frontend System Design Course</h1>
+      <div class="sub">How to design large, fast, reliable frontends — and ace the interview.</div>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <div class="nav-label">Foundations</div>
+        <a class="nav-link" href="#s0"><span class="n">00</span>What FE system design is</a>
+        <a class="nav-link" href="#s1"><span class="n">01</span>The RADIO framework</a>
+        <a class="nav-link" href="#s2"><span class="n">02</span>Gathering requirements</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Delivery & speed</div>
+        <a class="nav-link" href="#s3"><span class="n">03</span>Rendering strategies</a>
+        <a class="nav-link" href="#s4"><span class="n">04</span>Performance & Web Vitals</a>
+        <a class="nav-link" href="#s5"><span class="n">05</span>Loading optimization</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Data & state</div>
+        <a class="nav-link" href="#s6"><span class="n">06</span>Data fetching patterns</a>
+        <a class="nav-link" href="#s7"><span class="n">07</span>Caching layers</a>
+        <a class="nav-link" href="#s8"><span class="n">08</span>State at scale</a>
+        <a class="nav-link" href="#s9"><span class="n">09</span>Real-time data</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Quality</div>
+        <a class="nav-link" href="#s10"><span class="n">10</span>Component & API design</a>
+        <a class="nav-link" href="#s11"><span class="n">11</span>A11y · i18n · responsive</a>
+        <a class="nav-link" href="#s12"><span class="n">12</span>Security</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Practice</div>
+        <a class="nav-link" href="#s13"><span class="n">13</span>Worked examples</a>
+        <a class="nav-link" href="#s14"><span class="n">14</span>Master checklist</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main id="main">
+    <div class="topbar">
+      <span class="prog-txt" id="ptxt">Section 1 / 15</span>
+      <div class="prog-wrap"><div class="prog-bar" id="pbar"></div></div>
+      <span class="prog-txt" id="ptasks">0 tasks</span>
+    </div>
+
+<!-- 0 -->
+<section id="s0">
+  <div class="tag">Foundations · 00</div>
+  <h2><span class="emoji">🛰️</span>What frontend system design is</h2>
+  <p class="intro">System design is planning a whole system <em>before</em> building it: its pieces, how they connect, and how it behaves under real-world pressure (millions of users, slow networks, failures). <strong>Frontend</strong> system design focuses that lens on the browser side — what the user actually experiences.</p>
+
+  <h3>How it differs from the things you already learned</h3>
+  <table>
+    <tr><th>Discipline</th><th>Question it answers</th></tr>
+    <tr><td>Architecture (prev course)</td><td>How do I <em>organize my code</em> so it stays maintainable?</td></tr>
+    <tr><td>Backend system design</td><td>How do servers, databases, queues scale to millions?</td></tr>
+    <tr><td><strong>Frontend system design</strong></td><td>How does the <em>client</em> deliver a fast, reliable, accessible experience at scale — rendering, loading, data, state, real-time, resilience?</td></tr>
+  </table>
+
+  <div class="analogy">
+    <div class="label">Architecture vs system design</div>
+    <p>Architecture is how you lay out the <em>rooms inside a house</em>. System design is deciding <em>how the whole house performs</em> — plumbing pressure when everyone showers at once, what happens in a power cut, how fast the front door opens. One is internal organization; the other is end-to-end behavior under load.</p>
+  </div>
+
+  <h3>What a frontend system design conversation actually covers</h3>
+  <ul>
+    <li><strong>Rendering</strong> — where HTML is built (browser? server? build time?) and the trade-offs.</li>
+    <li><strong>Performance</strong> — how fast it loads and responds, measured by real metrics.</li>
+    <li><strong>Data</strong> — how the client fetches, paginates, caches, and syncs data.</li>
+    <li><strong>State</strong> — how data lives in the app at scale without chaos.</li>
+    <li><strong>Real-time</strong> — live updates (chat, notifications, feeds).</li>
+    <li><strong>Resilience & quality</strong> — failures, accessibility, security, offline.</li>
+  </ul>
+
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>Why this matters even if you're not interviewing:</strong> these are the exact decisions that determine whether your app feels instant or sluggish, holds up on a phone on 3G, and survives an API outage. System design is just "thinking about the hard parts on purpose, up front" instead of discovering them in production.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 00</span><span class="etitle">Frame the mindset</span></div>
+    <ul>
+      <li><span class="chk"></span><span>For an app you use daily, list 3 things that would break if 10M people used it at once.</span></li>
+      <li><span class="chk"></span><span>Name one decision that's "architecture" and one that's "system design".</span></li>
+      <li><span class="chk"></span><span>Open a heavy site on a throttled connection (DevTools → Network → Slow 3G) and note what's slow.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 1 -->
+<section id="s1">
+  <div class="tag">Foundations · 01</div>
+  <h2><span class="emoji">📻</span>The RADIO framework</h2>
+  <p class="intro">A system design question is open-ended, which is intimidating. RADIO is the widely-used framework that turns "design Facebook's news feed" into a structured 35-minute conversation. Use it as your script — in interviews and in real planning.</p>
+
+  <h3>R · A · D · I · O</h3>
+  <div class="code">
+    <div class="head"><span class="lang">The 5 steps, in order</span></div>
+    <pre><code><span class="hl">R — Requirements</span>     clarify what you're building &amp; for whom
+                     functional + non-functional. (5 min)
+
+<span class="hl">A — Architecture</span>     the high-level components &amp; how they connect
+                     (UI components, data layer, state, server). (10 min)
+
+<span class="hl">D — Data model</span>       what entities/data flow through the app
+                     (the shape of a Post, a User, the feed). (5 min)
+
+<span class="hl">I — Interface (API)</span>  the contracts: client↔server API +
+                     component↔component props/events. (5 min)
+
+<span class="hl">O — Optimizations</span>    the deep dive: performance, caching, a11y,
+                     edge cases, real-time, error states. (10 min)</code></pre>
+  </div>
+
+  <p>The genius of RADIO is that it forces you to go <strong>broad before deep</strong>. You establish the whole picture first, then dive into the interesting hard parts in O — instead of rabbit-holing on one detail and running out of time.</p>
+
+  <h3>How to actually run it</h3>
+  <ol>
+    <li><strong>Don't start designing immediately.</strong> Spend the first minutes on Requirements. Designing the wrong thing fast is worse than designing the right thing slowly.</li>
+    <li><strong>Draw the architecture as boxes and arrows.</strong> Client app → state layer → API layer → server. Get agreement before detailing.</li>
+    <li><strong>Lead the deep-dive in O.</strong> This is where you show senior judgment: "the feed could get huge, so let's talk pagination, virtualization, and caching."</li>
+    <li><strong>Talk trade-offs constantly.</strong> There's rarely one right answer. "We could SSR for SEO, but that adds server cost — given this is a logged-in dashboard, CSR is fine." That sentence is what they're listening for.</li>
+  </ol>
+
+  <div class="note pro"><span class="ico">🎯</span><div class="body"><strong>The single biggest scoring signal:</strong> naming a trade-off and justifying your choice. "X vs Y, I'd pick X because of this constraint" beats reciting features. Every section of this course gives you those trade-offs to deploy.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 01</span><span class="etitle">Run RADIO once</span></div>
+    <div class="edesc">Pick "design a typeahead search box" and write 2-3 bullets for each RADIO letter.</div>
+    <ul>
+      <li><span class="chk"></span><span>R: list functional (suggestions appear as you type) + non-functional (fast, &lt;100ms).</span></li>
+      <li><span class="chk"></span><span>A: sketch boxes — input → debounce → cache → API → results list.</span></li>
+      <li><span class="chk"></span><span>D: what does a "suggestion" object look like?</span></li>
+      <li><span class="chk"></span><span>I: design the request/response and the component props.</span></li>
+      <li><span class="chk"></span><span>O: list 3 optimizations (debounce, cache, cancel stale requests).</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <div class="tag">Foundations · 02</div>
+  <h2><span class="emoji">📋</span>Gathering requirements</h2>
+  <p class="intro">The most-skipped, most-important step. Requirements split into two kinds, and missing the non-functional ones is what separates juniors from seniors.</p>
+
+  <h3>Functional requirements — what it does</h3>
+  <p>The features. For a news feed: "user sees a scrollable list of posts", "user can like a post", "new posts load as you scroll". List these explicitly and confirm scope — and explicitly say what's <em>out</em> of scope ("we'll skip comments for now") so you don't over-build.</p>
+
+  <h3>Non-functional requirements — how well it does it</h3>
+  <p>These are the qualities, and they drive almost every interesting design decision:</p>
+  <table>
+    <tr><th>Requirement</th><th>Question to ask</th><th>What it influences</th></tr>
+    <tr><td>Performance</td><td>How fast must it load/respond?</td><td>Rendering strategy, caching, bundle size</td></tr>
+    <tr><td>Scale</td><td>How many users / how much data?</td><td>Pagination, virtualization, CDN</td></tr>
+    <tr><td>Devices</td><td>Mobile? Low-end? Slow networks?</td><td>Bundle budget, responsive, offline</td></tr>
+    <tr><td>SEO</td><td>Must search engines index it?</td><td>SSR/SSG vs CSR</td></tr>
+    <tr><td>Real-time</td><td>How fresh must data be?</td><td>Polling vs WebSockets</td></tr>
+    <tr><td>Accessibility</td><td>WCAG compliance needed?</td><td>Semantics, ARIA, keyboard nav</td></tr>
+    <tr><td>Offline</td><td>Must it work without network?</td><td>Service workers, local cache</td></tr>
+    <tr><td>i18n</td><td>Multiple languages/regions?</td><td>Text handling, RTL, formatting</td></tr>
+  </table>
+
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><strong>The trap:</strong> jumping to "I'll use Next.js and Redux" before asking <em>why</em>. The right rendering and tooling choices fall out of the requirements. A logged-in internal dashboard (no SEO, fast network, desktop) and a public blog (SEO-critical, mobile, global) demand opposite designs — but only if you asked.</div></div>
+
+  <h3>A quick checklist to ask every time</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Clarifying questions</span></div>
+    <pre><code>• Who are the users? (consumers / internal / both)
+• Public or behind login?  → SEO needed?
+• Read-heavy or write-heavy?
+• How fresh must data be? (real-time? minutes old ok?)
+• What devices &amp; networks? (mobile-first? low-end?)
+• Expected scale of data? (10 items or 10 million?)
+• Accessibility / i18n / offline requirements?
+• What's explicitly OUT of scope for now?</code></pre>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 02</span><span class="etitle">Requirements drill</span></div>
+    <ul>
+      <li><span class="chk"></span><span>For "design an e-commerce product page", write 4 functional + 5 non-functional requirements.</span></li>
+      <li><span class="chk"></span><span>Decide if it needs SEO, and explain how that changes your rendering choice.</span></li>
+      <li><span class="chk"></span><span>State 2 things you'd put out of scope.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <div class="tag">Delivery & speed · 03</div>
+  <h2><span class="emoji">🖼️</span>Rendering strategies</h2>
+  <p class="intro">Where and when the HTML is built is the most consequential frontend system design decision. Each strategy trades off speed, SEO, server cost, and freshness differently.</p>
+
+  <h3>The four core strategies</h3>
+  <table>
+    <tr><th>Strategy</th><th>HTML built…</th><th>Best for</th></tr>
+    <tr><td><strong>CSR</strong> (Client-Side)</td><td>In the browser, via JS, after load</td><td>Logged-in apps, dashboards</td></tr>
+    <tr><td><strong>SSR</strong> (Server-Side)</td><td>On the server, per request</td><td>SEO + dynamic, personalized pages</td></tr>
+    <tr><td><strong>SSG</strong> (Static Generation)</td><td>At build time, once</td><td>Blogs, docs, marketing — rarely changes</td></tr>
+    <tr><td><strong>ISR</strong> (Incremental)</td><td>At build, re-built periodically</td><td>Mostly-static that updates sometimes</td></tr>
+  </table>
+
+  <h3>CSR — Client-Side Rendering</h3>
+  <p>The server sends a near-empty HTML shell plus a big JS bundle. The browser runs the JS, which builds the page and fetches data. This is the classic "SPA" (single-page app) model — plain Create-React-App / Vite.</p>
+  <div class="code">
+    <div class="head"><span class="lang">CSR timeline</span></div>
+    <pre><code>Browser  →  gets empty &lt;div id="root"&gt;&lt;/div&gt; + bundle.js
+         →  runs JS  →  fetches data  →  renders  →  user sees content
+                       ⏱️ blank screen until all this finishes</code></pre>
+  </div>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc3)">Pros</h5><ul><li>Simple, cheap (static host)</li><li>Rich app-like interactions</li><li>No server rendering cost</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc5)">Cons</h5><ul><li>Slow first paint (blank then pop)</li><li>Bad SEO (crawlers see empty HTML)</li><li>Big JS bundle to download/run</li></ul></div>
+  </div>
+
+  <h3>SSR — Server-Side Rendering</h3>
+  <p>The server runs your components <em>per request</em> and sends fully-formed HTML. The browser shows content immediately, then "hydrates" (attaches JS to make it interactive). Next.js, Remix, Nuxt do this.</p>
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>Hydration</strong> = the step where the static server HTML gets "wired up" with JavaScript so buttons and inputs work. There's a gap where the page is <em>visible but not yet clickable</em>. Reducing that gap is a major area of modern frontend work (streaming SSR, React Server Components, partial hydration / "islands").</div></div>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc3)">Pros</h5><ul><li>Fast first paint (real HTML)</li><li>Great SEO</li><li>Works before JS loads</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc5)">Cons</h5><ul><li>Server cost per request</li><li>More complex infra</li><li>Hydration gap / TTI lag</li></ul></div>
+  </div>
+
+  <h3>SSG & ISR — built ahead of time</h3>
+  <p><strong>SSG</strong> renders every page once at build time into static HTML files served from a CDN — blazing fast and cheap, but the content is frozen until the next build. Perfect for a blog or docs. <strong>ISR</strong> adds a twist: pages regenerate in the background on a schedule (or on-demand), so you get static speed with periodic freshness — great for, say, a product page whose price updates hourly.</p>
+
+  <h3>Modern hybrids</h3>
+  <p>Real frameworks now mix these <em>per route</em>: a marketing page is SSG, a product page is ISR, a dashboard is CSR — in one app. Newer ideas push further: <strong>streaming SSR</strong> (send HTML in chunks as it's ready), <strong>React Server Components</strong> (render some components only on the server, shipping zero JS for them), and <strong>islands architecture</strong> (mostly static HTML with small interactive "islands" hydrated independently).</p>
+
+  <div class="note pro"><span class="ico">🧠</span><div class="body"><strong>How to choose, in one line each:</strong> SEO + dynamic → SSR. SEO + rarely changes → SSG (or ISR if it changes sometimes). Logged-in app, no SEO → CSR. When in doubt for a public site, default to SSR/SSG; for an internal tool, default to CSR. Always tie the choice back to a requirement.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 03</span><span class="etitle">Pick the rendering</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Choose a strategy for: a news homepage, a SaaS dashboard, a documentation site, a stock ticker. Justify each.</span></li>
+      <li><span class="chk"></span><span>Explain the hydration gap to a friend in one sentence.</span></li>
+      <li><span class="chk"></span><span>Describe a single app that would mix SSG + ISR + CSR across routes.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <div class="tag">Delivery & speed · 04</div>
+  <h2><span class="emoji">⚡</span>Performance & Core Web Vitals</h2>
+  <p class="intro">"Fast" is meaningless without measurement. Google's Core Web Vitals are the industry-standard metrics — they quantify load speed, interactivity, and visual stability, and they affect search ranking.</p>
+
+  <h3>The three Core Web Vitals</h3>
+  <div class="metric">
+    <div class="mbox"><div class="ml">LCP — Largest Contentful Paint</div><div class="mv">&lt; 2.5s</div><div class="md">Time until the biggest element (hero image/heading) is visible. Measures loading.</div></div>
+    <div class="mbox"><div class="ml">INP — Interaction to Next Paint</div><div class="mv">&lt; 200ms</div><div class="md">How quickly the UI responds to taps/clicks. Measures interactivity. (Replaced FID in 2024.)</div></div>
+    <div class="mbox"><div class="ml">CLS — Cumulative Layout Shift</div><div class="mv">&lt; 0.1</div><div class="md">How much the page jumps around as it loads. Measures visual stability.</div></div>
+  </div>
+
+  <h3>Other metrics you'll cite</h3>
+  <ul>
+    <li><strong>FCP</strong> (First Contentful Paint) — when <em>any</em> content first appears.</li>
+    <li><strong>TTFB</strong> (Time To First Byte) — server response speed; the start of everything.</li>
+    <li><strong>TTI</strong> (Time To Interactive) — when the page is reliably usable (the hydration gap lives here).</li>
+    <li><strong>TBT</strong> (Total Blocking Time) — how long the main thread was blocked by JS (lab proxy for INP).</li>
+  </ul>
+
+  <h3>What hurts each metric, and the fix</h3>
+  <table>
+    <tr><th>Metric</th><th>Common cause</th><th>Fix</th></tr>
+    <tr><td>LCP</td><td>Huge hero image, slow server, render-blocking CSS/JS</td><td>Optimize/preload the image, CDN, SSR, reduce blocking resources</td></tr>
+    <tr><td>INP</td><td>Heavy JS blocking the main thread on click</td><td>Break up long tasks, debounce, move work to web workers</td></tr>
+    <tr><td>CLS</td><td>Images/ads with no reserved space; late fonts</td><td>Set width/height on images, reserve ad slots, <code>font-display</code></td></tr>
+  </table>
+
+  <div class="analogy">
+    <div class="label">Why CLS is so hated</div>
+    <p>You go to tap "Cancel", an image loads above it, everything jumps down, and you tap "Confirm order" instead. That infuriating jump <em>is</em> layout shift. The fix is simple: always tell the browser how big things will be <em>before</em> they load, so it reserves the space.</p>
+  </div>
+
+  <h3>How to measure</h3>
+  <ul>
+    <li><strong>Lab tools</strong> (controlled): Lighthouse (in Chrome DevTools), WebPageTest. Good for development.</li>
+    <li><strong>Field data / RUM</strong> (real users): Chrome UX Report, <code>web-vitals</code> JS library sending metrics to your analytics. This is the truth — real users on real devices.</li>
+  </ul>
+
+  <div class="note pro"><span class="ico">🚀</span><div class="body"><strong>Performance budget:</strong> a senior move is setting hard limits up front — "JS bundle ≤ 170KB gzipped, LCP ≤ 2.5s" — and failing the CI build if a change exceeds them. This stops performance from silently rotting over time, which is what always happens otherwise.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 04</span><span class="etitle">Measure & diagnose</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Run Lighthouse on any site and record its LCP, CLS, and TBT.</span></li>
+      <li><span class="chk"></span><span>Find one image without width/height and explain its CLS risk.</span></li>
+      <li><span class="chk"></span><span>Name the fix for a page with great LCP but terrible INP.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <div class="tag">Delivery & speed · 05</div>
+  <h2><span class="emoji">📉</span>Loading optimization</h2>
+  <p class="intro">The fastest code is code you don't send. Loading optimization is the toolkit for shipping less, shipping it later, and shipping it from closer — the bread and butter of the "O" in RADIO.</p>
+
+  <h3>Code splitting & lazy loading</h3>
+  <p>By default, bundlers ship your entire app as one big JS file — users download code for pages they may never visit. <strong>Code splitting</strong> breaks the bundle into chunks; <strong>lazy loading</strong> fetches a chunk only when needed (e.g. when you navigate to that route).</p>
+  <div class="code">
+    <div class="head"><span class="lang">React — lazy loading a route</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { lazy, Suspense } <span class="kw">from</span> <span class="str">'react'</span>
+
+<span class="cmt">// This component's code is only downloaded when rendered</span>
+<span class="kw">const</span> <span class="var">Dashboard</span> <span class="op">=</span> <span class="fn">lazy</span>(() <span class="op">=></span> <span class="fn">import</span>(<span class="str">'./Dashboard'</span>))
+
+<span class="kw">function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    &lt;<span class="tg">Suspense</span> fallback={&lt;<span class="tg">Spinner</span> /&gt;}&gt;
+      &lt;<span class="tg">Dashboard</span> /&gt;   <span class="cmt">// chunk fetched on demand</span>
+    &lt;/<span class="tg">Suspense</span>&gt;
+  )
+}</code></pre>
+  </div>
+  <p>Split by <strong>route</strong> first (biggest win), then by heavy components (charts, editors, modals that aren't shown immediately).</p>
+
+  <h3>Tree shaking & bundle analysis</h3>
+  <p><strong>Tree shaking</strong> removes unused code at build time — but only works if you import precisely. Importing one function from a library can accidentally pull in the whole thing. Use a <strong>bundle analyzer</strong> to see what's actually bloating your build.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Import precisely</span></div>
+    <pre><code><span class="cmt">// ❌ may pull the entire library into your bundle</span>
+<span class="kw">import</span> _ <span class="kw">from</span> <span class="str">'lodash'</span>
+<span class="cmt">// ✅ pulls only what you use</span>
+<span class="kw">import</span> debounce <span class="kw">from</span> <span class="str">'lodash/debounce'</span></code></pre>
+  </div>
+
+  <h3>Images — usually the heaviest thing on the page</h3>
+  <ul>
+    <li><strong>Modern formats</strong> — WebP/AVIF are far smaller than JPEG/PNG.</li>
+    <li><strong>Responsive images</strong> — <code>srcset</code> serves a phone a small image, a desktop a big one.</li>
+    <li><strong>Lazy-load offscreen images</strong> — <code>loading="lazy"</code> so images below the fold load only when scrolled near.</li>
+    <li><strong>Reserve space</strong> — set width/height to prevent CLS.</li>
+  </ul>
+
+  <h3>Fonts, CSS, and the critical path</h3>
+  <ul>
+    <li><strong>Fonts:</strong> use <code>font-display: swap</code> so text shows in a fallback font immediately instead of staying invisible while the web font loads.</li>
+    <li><strong>Critical CSS:</strong> inline the styles needed for above-the-fold content so the page can paint without waiting for the full stylesheet.</li>
+    <li><strong>Preload / prefetch:</strong> <code>preload</code> a critical resource you need now; <code>prefetch</code> something you'll likely need next (e.g. the next page).</li>
+    <li><strong>Defer non-critical JS:</strong> analytics, chat widgets — load them after the page is interactive.</li>
+  </ul>
+
+  <h3>Serve from closer: CDN</h3>
+  <p>A <strong>CDN</strong> (Content Delivery Network) caches your static assets on servers around the world, so a user in Tokyo downloads from a Tokyo server, not your origin in Virginia. Massive latency win for global apps — almost always worth it for static assets.</p>
+
+  <h3>Virtualization for huge lists</h3>
+  <p>Rendering 10,000 list items creates 10,000 DOM nodes and kills performance. <strong>Virtualization</strong> ("windowing") renders only the ~20 items visible on screen and recycles them as you scroll. Essential for big feeds, tables, and chat logs.</p>
+  <div class="note pro"><span class="ico">🚀</span><div class="body">This is a near-guaranteed talking point for any "design a feed/table/chat" question. Mention <em>list virtualization</em> (e.g. react-window / TanStack Virtual) plus pagination, and you've covered the two pillars of rendering large datasets efficiently.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 05</span><span class="etitle">Trim the load</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Lazy-load a route in a React app and confirm a new chunk in the Network tab.</span></li>
+      <li><span class="chk"></span><span>Run a bundle analyzer and name your 3 biggest dependencies.</span></li>
+      <li><span class="chk"></span><span>Convert an image to WebP and compare file sizes.</span></li>
+      <li><span class="chk"></span><span>Explain when you'd use virtualization vs simple pagination.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <div class="tag">Data & state · 06</div>
+  <h2><span class="emoji">🔌</span>Data fetching patterns</h2>
+  <p class="intro">How the client loads data shapes the whole experience. These patterns come up in nearly every system design question — especially anything with a list or a search box.</p>
+
+  <h3>Pagination vs infinite scroll</h3>
+  <table>
+    <tr><th></th><th>Offset pagination</th><th>Cursor pagination</th></tr>
+    <tr><td>How</td><td><code>?page=2&limit=20</code></td><td><code>?after=lastItemId&limit=20</code></td></tr>
+    <tr><td>Pros</td><td>Simple, jump to any page</td><td class="y">Stable when data changes; scales</td></tr>
+    <tr><td>Cons</td><td class="nn">Items shift if data inserted/deleted; slow at high offsets</td><td>Can't jump to arbitrary page</td></tr>
+    <tr><td>Best for</td><td>Page-numbered tables</td><td>Infinite feeds (Twitter, IG)</td></tr>
+  </table>
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>Why cursors win for feeds:</strong> with offset, if 3 new posts arrive while you scroll, page 2 now overlaps page 1 — you see duplicates or skips. A cursor ("give me what's after <em>this exact item</em>") is immune to that. Naming this trade-off is a strong signal in interviews.</div></div>
+
+  <h3>Debounce & throttle (for search, scroll, resize)</h3>
+  <p>For events that fire rapidly (typing, scrolling), you don't want a request per keystroke.</p>
+  <ul>
+    <li><strong>Debounce</strong> — wait until the user <em>stops</em> for N ms, then act. Perfect for search-as-you-type (fire the request 300ms after the last keystroke).</li>
+    <li><strong>Throttle</strong> — act at most once every N ms during continuous activity. Perfect for scroll/resize handlers.</li>
+  </ul>
+  <div class="code">
+    <div class="head"><span class="lang">Debounced search</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">let</span> <span class="var">timer</span>
+<span class="fn">input</span>.<span class="fn">addEventListener</span>(<span class="str">'input'</span>, (e) <span class="op">=></span> {
+  <span class="fn">clearTimeout</span>(<span class="var">timer</span>)
+  <span class="var">timer</span> <span class="op">=</span> <span class="fn">setTimeout</span>(() <span class="op">=></span> {
+    <span class="fn">search</span>(e.<span class="pr">target</span>.<span class="pr">value</span>)    <span class="cmt">// fires 300ms after typing stops</span>
+  }, <span class="num">300</span>)
+})</code></pre>
+  </div>
+
+  <h3>Race conditions: cancel stale requests</h3>
+  <p>In a typeahead, you type "ap" then "app". The "ap" request might return <em>after</em> "app" and overwrite the correct results. Always <strong>cancel or ignore stale responses</strong> — via <code>AbortController</code>, or by checking the response still matches the current query.</p>
+  <div class="code">
+    <div class="head"><span class="lang">Cancelling with AbortController</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">let</span> <span class="var">controller</span>
+<span class="kw">function</span> <span class="fn">search</span>(q) {
+  <span class="var">controller</span>?.<span class="fn">abort</span>()             <span class="cmt">// cancel the previous request</span>
+  <span class="var">controller</span> <span class="op">=</span> <span class="kw">new</span> <span class="fn">AbortController</span>()
+  <span class="fn">fetch</span>(<span class="str">`/search?q=</span><span class="op">${</span>q<span class="op">}</span><span class="str">`</span>, { <span class="pr">signal</span>: <span class="var">controller</span>.<span class="pr">signal</span> })
+}</code></pre>
+  </div>
+
+  <h3>Prefetching & optimistic updates</h3>
+  <ul>
+    <li><strong>Prefetch</strong> — load data <em>before</em> it's needed (e.g. fetch a post when the user hovers its link) so the next screen is instant.</li>
+    <li><strong>Optimistic update</strong> — update the UI immediately on an action (a "like" turns red instantly), assuming success, and roll back if the server rejects. Makes the app feel instant despite network latency.</li>
+  </ul>
+
+  <div class="note pro"><span class="ico">🚀</span><div class="body">TanStack Query (your HTTP course) gives you most of this — caching, dedup, prefetch, optimistic updates, infinite queries — for free. In a system design answer you'd say "I'd use a server-state library so I get caching, request dedup, and background refetch without rebuilding it."</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 06</span><span class="etitle">Build the patterns</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Implement a debounced search input from scratch.</span></li>
+      <li><span class="chk"></span><span>Add AbortController so stale results never overwrite fresh ones.</span></li>
+      <li><span class="chk"></span><span>Explain cursor vs offset pagination for a live feed.</span></li>
+      <li><span class="chk"></span><span>Describe an optimistic "like" with rollback.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <div class="tag">Data & state · 07</div>
+  <h2><span class="emoji">🗄️</span>Caching layers</h2>
+  <p class="intro">Caching means storing a copy of data so you don't fetch it again. The frontend has <em>multiple</em> cache layers, each with a purpose. Knowing them is a hallmark of a strong system design answer.</p>
+
+  <h3>The layers, from network to app</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Where data can be cached (closest to user last)</span></div>
+    <pre><code><span class="hl">1. CDN cache</span>          static assets cached at edge servers worldwide
+<span class="hl">2. HTTP browser cache</span> browser stores responses per Cache-Control headers
+<span class="hl">3. Service Worker</span>     programmable cache; enables offline (PWA)
+<span class="hl">4. In-memory (app)</span>    TanStack Query / Redux cache during a session
+<span class="hl">5. Persistent storage</span> localStorage / IndexedDB — survives refresh</code></pre>
+  </div>
+
+  <table>
+    <tr><th>Layer</th><th>Lives</th><th>Use it for</th></tr>
+    <tr><td>CDN</td><td>Edge servers</td><td>JS/CSS/images, static pages</td></tr>
+    <tr><td>HTTP cache</td><td>Browser, per headers</td><td>API responses, assets (via <code>Cache-Control</code>, <code>ETag</code>)</td></tr>
+    <tr><td>Service Worker</td><td>Browser (programmable)</td><td>Offline support, fine-grained control</td></tr>
+    <tr><td>In-memory</td><td>JS heap (this session)</td><td>Server state, dedup, instant re-renders</td></tr>
+    <tr><td>localStorage</td><td>Disk, ~5MB, strings</td><td>Tokens, small prefs (survives refresh)</td></tr>
+    <tr><td>IndexedDB</td><td>Disk, large, structured</td><td>Big offline datasets</td></tr>
+  </table>
+
+  <h3>HTTP caching headers (the ones to name)</h3>
+  <ul>
+    <li><code>Cache-Control: max-age=3600</code> — browser may reuse this response for 1 hour without asking.</li>
+    <li><code>ETag</code> — a fingerprint of the content; the browser asks "still this version?" and the server replies <code>304 Not Modified</code> (no re-download) if unchanged.</li>
+    <li><strong>Immutable assets</strong> — hashed filenames (<code>app.a1b2c3.js</code>) can be cached forever, because a change produces a new filename.</li>
+  </ul>
+
+  <h3>The hard part: invalidation</h3>
+  <div class="analogy">
+    <div class="label">The famous saying</div>
+    <p>"There are only two hard things in computer science: cache invalidation and naming things." Caching is easy; knowing <em>when the cached copy is wrong</em> and refreshing it is the real challenge. Stale data shown as current is worse than slow-but-correct data.</p>
+  </div>
+  <p>Strategies: <strong>time-based</strong> (expire after N seconds — TanStack's <code>staleTime</code>), <strong>event-based</strong> (invalidate after a mutation — TanStack's <code>invalidateQueries</code>), and <strong>stale-while-revalidate</strong> (show cached data instantly, fetch fresh in the background, swap when ready — the best of both).</p>
+
+  <div class="note pro"><span class="ico">🧠</span><div class="body"><strong>Stale-while-revalidate</strong> is the pattern to mention by name. The user never waits and never stares at a spinner on revisits, yet data stays fresh. It's exactly how TanStack Query behaves by default, and how the HTTP <code>stale-while-revalidate</code> directive works.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 07</span><span class="etitle">Map the caches</span></div>
+    <ul>
+      <li><span class="chk"></span><span>For a photo app, decide which layer caches: the JS bundle, the user's photos, the auth token.</span></li>
+      <li><span class="chk"></span><span>Explain how ETag avoids re-downloading unchanged data.</span></li>
+      <li><span class="chk"></span><span>Describe stale-while-revalidate in your own words.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <div class="tag">Data & state · 08</div>
+  <h2><span class="emoji">🧠</span>State management at scale</h2>
+  <p class="intro">Your architecture course covered the kinds of state. System design adds the scale lens: how state behaves with many components, frequent updates, and large data — and how to avoid the performance traps.</p>
+
+  <h3>Recap: match state to the right tool</h3>
+  <ul>
+    <li><strong>Server state</strong> (from API) → TanStack Query / RTK Query. Not the global store.</li>
+    <li><strong>Global client state</strong> (theme, auth) → Context / Zustand / Redux.</li>
+    <li><strong>Local UI state</strong> → useState.</li>
+    <li><strong>URL state</strong> (filters, page) → the router.</li>
+  </ul>
+
+  <h3>The scale problem: re-renders</h3>
+  <p>At scale, the danger isn't storing state — it's <strong>unnecessary re-renders</strong>. If one global store holds everything and a component subscribes to the whole thing, every tiny change re-renders it. With hundreds of components, the app gets sluggish.</p>
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><strong>Context API at scale:</strong> React Context re-renders <em>every</em> consumer when its value changes. Fine for rarely-changing values (theme, locale). For frequently-changing state shared widely, prefer a store with <strong>selectors</strong> (Zustand, Redux) so a component re-renders only when the <em>specific slice it uses</em> changes.</div></div>
+  <div class="code">
+    <div class="head"><span class="lang">Selectors limit re-renders</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// Zustand: this component re-renders ONLY when user.name changes,</span>
+<span class="cmt">// not when anything else in the store updates.</span>
+<span class="kw">const</span> <span class="var">name</span> <span class="op">=</span> <span class="fn">useStore</span>(s <span class="op">=></span> s.<span class="pr">user</span>.<span class="pr">name</span>)</code></pre>
+  </div>
+
+  <h3>Other scale techniques</h3>
+  <ul>
+    <li><strong>Normalize data</strong> — store entities by id (<code>{ users: { 1: {...}, 2: {...} } }</code>) instead of nested duplicates, so an update touches one place and stays consistent.</li>
+    <li><strong>Colocate state</strong> — keep state near where it's used; don't globalize by default (your architecture course's "lift only as high as needed").</li>
+    <li><strong>Memoization</strong> — <code>useMemo</code>/<code>React.memo</code> to skip recomputing/re-rendering when inputs are unchanged. Use deliberately, not everywhere.</li>
+    <li><strong>Derive, don't duplicate</strong> — compute values from existing state instead of storing copies that can drift out of sync.</li>
+  </ul>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 08</span><span class="etitle">Scale the state</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Explain why putting fast-changing data in Context can hurt performance.</span></li>
+      <li><span class="chk"></span><span>Normalize a nested list of posts-with-authors into entities-by-id.</span></li>
+      <li><span class="chk"></span><span>Identify one piece of derived state you currently store and could compute instead.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <div class="tag">Data & state · 09</div>
+  <h2><span class="emoji">📶</span>Real-time data</h2>
+  <p class="intro">Chat, notifications, live scores, collaborative editing — these need data pushed to the client as it changes. There are four approaches, and choosing correctly is a classic system design moment.</p>
+
+  <h3>The four techniques</h3>
+  <table>
+    <tr><th>Technique</th><th>How it works</th><th>Direction</th><th>Best for</th></tr>
+    <tr><td><strong>Short polling</strong></td><td>Client asks "anything new?" every N seconds</td><td>Client→Server</td><td>Simple, low-freshness needs</td></tr>
+    <tr><td><strong>Long polling</strong></td><td>Request stays open until server has data, then repeats</td><td>Client→Server</td><td>Near-real-time without WebSockets</td></tr>
+    <tr><td><strong>SSE</strong> (Server-Sent Events)</td><td>Server pushes a one-way stream over HTTP</td><td class="y">Server→Client</td><td>Live feeds, notifications, prices</td></tr>
+    <tr><td><strong>WebSockets</strong></td><td>Persistent two-way connection</td><td class="y">Both ways</td><td>Chat, multiplayer, collaboration</td></tr>
+  </table>
+
+  <h3>How to choose</h3>
+  <ul>
+    <li><strong>Polling</strong> — easiest, works everywhere, but wasteful (most requests return "nothing new") and laggy. Fine for "refresh dashboard every 30s".</li>
+    <li><strong>SSE</strong> — when data flows <em>one way</em> (server → client) like a notification stream or live scores. Lightweight, auto-reconnects, runs over plain HTTP.</li>
+    <li><strong>WebSockets</strong> — when you need <em>two-way, low-latency</em> communication like chat or collaborative editing. More infrastructure to run, but the right tool for genuine interactivity.</li>
+  </ul>
+
+  <div class="analogy">
+    <div class="label">The phone-call analogy</div>
+    <p>Polling is calling someone every minute to ask "any news?". Long polling is calling and staying on the line until they have something. SSE is a radio station broadcasting to you one-way. WebSockets is an open two-way phone call where both can talk anytime. Pick the cheapest one that meets the freshness and direction your feature actually needs.</p>
+  </div>
+
+  <div class="note pro"><span class="ico">🚀</span><div class="body"><strong>The senior nuance:</strong> WebSockets are powerful but costly — persistent connections consume server resources and need extra infra (load balancing sticky connections, reconnection logic, scaling). Don't default to them. "This is one-way notifications, so SSE is simpler and cheaper than WebSockets" is a great trade-off to state. Also mention <em>reconnection &amp; backoff</em> — real connections drop, and handling that gracefully is part of the design.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 09</span><span class="etitle">Choose the transport</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Pick a technique for: a chat app, a live sports score, a stock dashboard, a "new posts available" banner. Justify each.</span></li>
+      <li><span class="chk"></span><span>Explain why polling can be wasteful.</span></li>
+      <li><span class="chk"></span><span>Describe what should happen when a WebSocket connection drops.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <div class="tag">Quality · 10</div>
+  <h2><span class="emoji">🧩</span>Component & API design</h2>
+  <p class="intro">In frontend system design, "interface" means two things: the client↔server API and the component↔component API (props/events). Designing clean contracts is half the job.</p>
+
+  <h3>Designing a good component API</h3>
+  <p>A component is reused across the app, so its props are a public contract. Good component APIs are:</p>
+  <ul>
+    <li><strong>Minimal</strong> — few props, sensible defaults. A component with 25 props is a design smell (prefer composition — your architecture course).</li>
+    <li><strong>Predictable</strong> — controlled inputs expose <code>value</code> + <code>onChange</code>; consistent naming across the system.</li>
+    <li><strong>Composable</strong> — accept <code>children</code> / slots so callers arrange content, rather than configuring everything via flags.</li>
+    <li><strong>Accessible by default</strong> — correct semantics built in so consumers can't easily make it inaccessible.</li>
+  </ul>
+  <div class="code">
+    <div class="head"><span class="lang">A clean controlled component API</span></div>
+    <pre><code>&lt;<span class="tg">Select</span>
+  value={value}              <span class="cmt"># controlled value</span>
+  onChange={setValue}        <span class="cmt"># change event</span>
+  options={options}
+  placeholder=<span class="str">"Choose…"</span>
+  disabled={false}
+/&gt;
+<span class="cmt"># Few, obvious props. No onChange2, no 12 boolean flags.</span></code></pre>
+  </div>
+
+  <h3>Design systems at scale</h3>
+  <p>Big orgs build a <strong>design system</strong>: a shared library of components (built with Atomic Design from your architecture course), <strong>design tokens</strong> (named values for color/spacing/typography so themes are consistent and changeable), documentation (Storybook), and accessibility baked in. It ensures 50 developers build a consistent UI and a rebrand is a token change, not a rewrite.</p>
+
+  <h3>Designing the data/API contract</h3>
+  <ul>
+    <li>Define the <strong>shape of each entity</strong> (what a Post/User looks like) — this is the "D" in RADIO.</li>
+    <li>Decide <strong>REST vs GraphQL</strong> based on data shape (your HTTP course): nested/varied data favors GraphQL; simple CRUD favors REST.</li>
+    <li>Design <strong>pagination, filtering, and error shapes</strong> into the API contract from the start.</li>
+    <li>Agree on a consistent <strong>error format</strong> so the client can handle failures uniformly.</li>
+  </ul>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 10</span><span class="etitle">Design contracts</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Design the props for a reusable <code>&lt;Modal&gt;</code> — keep it minimal and composable.</span></li>
+      <li><span class="chk"></span><span>Define the JSON shape of a "Post" entity for a feed.</span></li>
+      <li><span class="chk"></span><span>List 3 design tokens you'd define for a theme.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <div class="tag">Quality · 11</div>
+  <h2><span class="emoji">♿</span>Accessibility, i18n & responsiveness</h2>
+  <p class="intro">These are "non-functional requirements" that strong candidates raise unprompted. Mentioning them signals you build for <em>all</em> real users, not just yourself on a fast laptop.</p>
+
+  <h3>Accessibility (a11y)</h3>
+  <p>Building so people using screen readers, keyboards, or other assistive tech can use your app. The essentials:</p>
+  <ul>
+    <li><strong>Semantic HTML</strong> — use <code>&lt;button&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, real headings. A <code>&lt;div onClick&gt;</code> is invisible to assistive tech; a real <code>&lt;button&gt;</code> works for free.</li>
+    <li><strong>Keyboard navigation</strong> — everything clickable must be reachable and operable with Tab/Enter/Space. Manage focus in modals.</li>
+    <li><strong>ARIA</strong> — attributes that add meaning when HTML alone can't (<code>aria-label</code>, <code>role</code>, <code>aria-live</code> for dynamic updates). Use only when needed — semantic HTML first.</li>
+    <li><strong>Color contrast & alt text</strong> — readable contrast ratios; <code>alt</code> on meaningful images.</li>
+  </ul>
+  <div class="note ok"><span class="ico">✅</span><div class="body">A11y isn't just ethical — it's often legally required, overlaps heavily with SEO (semantic HTML helps both), and generally makes UIs better for everyone. "I'd use semantic elements and ensure keyboard + screen-reader support, testing with axe/Lighthouse" is a sentence worth saying in any design.</div></div>
+
+  <h3>Internationalization (i18n)</h3>
+  <p>Supporting multiple languages and regions. Key design impacts: never hard-code strings (extract to translation files); handle <strong>RTL</strong> languages (Arabic, Hebrew) which flip the entire layout; format dates, numbers, and currency per locale; and remember translated text can be much longer than English, so layouts must flex.</p>
+
+  <h3>Responsive & adaptive design</h3>
+  <p><strong>Mobile-first</strong> is the default: design for small screens, then enhance for larger. Use fluid layouts (fl/grid), relative units, and breakpoints. Consider <strong>adaptive loading</strong> — sending lighter assets or fewer features to low-end devices and slow networks (detected via the Network Information API), so your app is usable on a cheap phone on 3G, not just a flagship on wifi.</p>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 11</span><span class="etitle">Build for everyone</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Audit a page with Lighthouse's accessibility check; fix one issue.</span></li>
+      <li><span class="chk"></span><span>Tab through a form using only the keyboard — can you complete it?</span></li>
+      <li><span class="chk"></span><span>List 3 things that break when a UI is translated to a longer/RTL language.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+  <div class="tag">Quality · 12</div>
+  <h2><span class="emoji">🔒</span>Frontend security</h2>
+  <p class="intro">The browser is a hostile environment — never fully trusted. Frontend security is about protecting users from common attacks. Knowing these by name and defense is a clear seniority signal.</p>
+
+  <h3>XSS — Cross-Site Scripting</h3>
+  <p>An attacker injects malicious JavaScript that runs in other users' browsers — for example, posting <code>&lt;script&gt;steal(cookies)&lt;/script&gt;</code> as a comment that then executes for everyone who views it.</p>
+  <ul>
+    <li><strong>Defense:</strong> never trust user input. Frameworks like React auto-escape rendered text (safe by default). The danger is <code>dangerouslySetInnerHTML</code> / <code>innerHTML</code> with unsanitized content — sanitize it (e.g. DOMPurify) if you must.</li>
+    <li><strong>CSP</strong> (Content Security Policy) — an HTTP header that restricts which scripts may run, blocking injected ones even if they slip through.</li>
+  </ul>
+
+  <h3>CSRF — Cross-Site Request Forgery</h3>
+  <p>A malicious site tricks the user's browser into making an authenticated request to your site (using their existing cookies) without their intent — e.g. a hidden form that transfers money.</p>
+  <ul>
+    <li><strong>Defense:</strong> CSRF tokens (a secret the attacker can't know), <code>SameSite</code> cookies (cookies aren't sent on cross-site requests), and checking the origin.</li>
+  </ul>
+
+  <h3>Token storage — a common interview question</h3>
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><strong>Where do you store the auth token?</strong> <code>localStorage</code> is convenient but readable by any JS — so an XSS bug leaks the token. <code>httpOnly</code> cookies can't be read by JS (safer from XSS) but are vulnerable to CSRF (mitigated by SameSite). There's no perfect answer; the <em>expected</em> response is naming this exact trade-off rather than confidently picking one.</div></div>
+
+  <h3>Other essentials to mention</h3>
+  <ul>
+    <li><strong>HTTPS everywhere</strong> — encrypt all traffic; non-negotiable.</li>
+    <li><strong>Never trust the client</strong> — all validation must <em>also</em> happen on the server. Client validation is UX, not security; an attacker can bypass it entirely.</li>
+    <li><strong>Don't expose secrets</strong> — API keys/secrets in frontend code are public. Anything in the bundle can be read by anyone.</li>
+    <li><strong>Dependency risk</strong> — npm packages run in your build; audit them (a compromised dependency is a real attack vector).</li>
+  </ul>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 12</span><span class="etitle">Threat-model it</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Explain how React protects against XSS by default — and how you can break it.</span></li>
+      <li><span class="chk"></span><span>State the localStorage-vs-httpOnly-cookie token trade-off out loud.</span></li>
+      <li><span class="chk"></span><span>Explain why client-side validation is never enough.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 13 -->
+<section id="s13">
+  <div class="tag">Practice · 13</div>
+  <h2><span class="emoji">🛠️</span>Worked examples</h2>
+  <p class="intro">Theory clicks when applied. Here are three classic prompts walked through with RADIO, showing which concepts from this course you'd deploy and why.</p>
+
+  <h3>Example 1 · Design a typeahead / autocomplete</h3>
+  <div class="code">
+    <div class="head"><span class="lang">RADIO walkthrough</span></div>
+    <pre><code><span class="hl">R</span> Functional: suggestions as you type, keyboard nav, click to select.
+  Non-functional: feel instant (&lt;100ms perceived), handle slow network.
+
+<span class="hl">A</span> Input → debounce → check cache → API → results dropdown.
+
+<span class="hl">D</span> Suggestion = { id, text, type }. Cache = Map&lt;query, results&gt;.
+
+<span class="hl">I</span> GET /suggest?q=ap → { suggestions: [...] }
+  Component: &lt;Typeahead value onChange onSelect /&gt;
+
+<span class="hl">O</span> • Debounce input (~300ms) — fewer requests
+  • Cache results per query — instant repeat searches
+  • AbortController — cancel stale requests (race conditions)
+  • Cache + stale-while-revalidate
+  • Keyboard a11y (arrow keys, Enter, aria-activedescendant)
+  • Min-length before firing; loading + empty + error states</code></pre>
+  </div>
+
+  <h3>Example 2 · Design a news feed (infinite scroll)</h3>
+  <div class="code">
+    <div class="head"><span class="lang">RADIO walkthrough</span></div>
+    <pre><code><span class="hl">R</span> Functional: infinite scrolling posts, like, new-posts indicator.
+  Non-functional: smooth with thousands of posts, fast first paint, SEO?
+
+<span class="hl">A</span> Feed page → infinite query → API (cursor) → virtualized list.
+
+<span class="hl">D</span> Post = { id, author, text, media, likeCount, likedByMe, createdAt }.
+
+<span class="hl">I</span> GET /feed?after=cursor&limit=20 → { posts, nextCursor }
+
+<span class="hl">O</span> • Cursor pagination — stable as new posts arrive
+  • List virtualization — render only visible posts
+  • Optimistic likes with rollback
+  • Prefetch next page before user hits the bottom
+  • Image lazy-load + reserved dimensions (CLS)
+  • SSR first page if SEO matters, CSR for the rest
+  • Loading skeletons; handle empty &amp; error</code></pre>
+  </div>
+
+  <h3>Example 3 · Design a chat application</h3>
+  <div class="code">
+    <div class="head"><span class="lang">RADIO walkthrough</span></div>
+    <pre><code><span class="hl">R</span> Functional: send/receive messages live, history, typing indicator,
+  read receipts, online status.
+  Non-functional: low latency, reliable, works on flaky networks.
+
+<span class="hl">A</span> Chat UI → WebSocket connection ↔ server; REST for history load.
+
+<span class="hl">D</span> Message = { id, chatId, senderId, text, sentAt, status }.
+
+<span class="hl">I</span> WS events: message:new, typing, read.  GET /chats/:id/messages.
+
+<span class="hl">O</span> • WebSockets — true two-way, low latency
+  • Reconnection with backoff + resync on reconnect
+  • Optimistic send (show "sending" → "sent" → "delivered")
+  • Cursor pagination for history (load older on scroll-up)
+  • Virtualized message list
+  • Offline queue: hold unsent messages, flush on reconnect
+  • Dedup messages by id (avoid duplicates on resync)</code></pre>
+  </div>
+
+  <div class="note pro"><span class="ico">🎯</span><div class="body"><strong>Notice the pattern:</strong> R-A-D-I are quick; the value is concentrated in <strong>O</strong>, where you deploy this course's concepts and justify each with a trade-off. That's exactly what's being scored — and exactly how to plan a real feature well.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 13</span><span class="etitle">Do your own</span></div>
+    <div class="edesc">Pick one and write a full RADIO answer, with at least 6 optimizations in O.</div>
+    <ul>
+      <li><span class="chk"></span><span>Design an image gallery / Pinterest-style masonry grid.</span></li>
+      <li><span class="chk"></span><span>Design a Google-Docs-style collaborative editor (hint: WebSockets + conflict handling).</span></li>
+      <li><span class="chk"></span><span>Design an e-commerce product listing with filters (hint: URL state + caching).</span></li>
+      <li><span class="chk"></span><span>For your choice, name every trade-off you made and why.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 14 -->
+<section id="s14">
+  <div class="tag">Practice · 14</div>
+  <h2><span class="emoji">✅</span>The master checklist</h2>
+  <p class="intro">Your one-page mental model. Walk this in any design conversation (or before building any serious feature) and you'll cover what matters.</p>
+
+  <h3>The flow, every time</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Frontend system design checklist</span></div>
+    <pre><code><span class="hl">1. REQUIREMENTS</span>
+   □ Functional features + explicit out-of-scope
+   □ Non-functional: perf, scale, SEO, devices, a11y, i18n, offline, real-time
+
+<span class="hl">2. ARCHITECTURE</span>
+   □ High-level boxes: UI → state → data layer → server
+   □ Rendering: CSR / SSR / SSG / ISR (justify via requirements)
+
+<span class="hl">3. DATA & API</span>
+   □ Entity shapes (the data model)
+   □ REST vs GraphQL; pagination (cursor vs offset); error format
+   □ Component API: minimal, composable props
+
+<span class="hl">4. OPTIMIZATIONS (the deep dive)</span>
+   Performance  □ Web Vitals (LCP/INP/CLS) □ code splitting □ lazy load
+                □ images □ fonts □ CDN □ virtualization □ perf budget
+   Data         □ caching layers □ stale-while-revalidate
+                □ debounce/throttle □ cancel stale □ optimistic □ prefetch
+   Real-time    □ polling / SSE / WebSockets (justify) □ reconnection
+   Resilience   □ loading / empty / error states □ retries □ offline
+   Quality      □ accessibility □ i18n □ responsive □ security (XSS/CSRF/CSP)
+</code></pre>
+  </div>
+
+  <h3>The mindset that ties it all together</h3>
+  <div class="note ok"><span class="ico">🎓</span><div class="body">Frontend system design isn't memorizing buzzwords — it's <strong>making deliberate trade-offs against real constraints</strong>. For every choice, you should be able to say "X over Y, because of <em>this requirement</em>." Speed vs cost, freshness vs simplicity, features vs bundle size — naming the tension and choosing with a reason is the whole skill. Everything in this course is ammunition for that one sentence.</div></div>
+
+  <h3>The non-negotiable habits</h3>
+  <ul>
+    <li><strong>Always handle the three states:</strong> loading, empty, and error. Most demos forget these; real systems live in them.</li>
+    <li><strong>Always ask requirements first.</strong> The "best" design is meaningless without knowing what you're optimizing for.</li>
+    <li><strong>Always measure.</strong> Performance claims need numbers (Web Vitals, bundle size), not vibes.</li>
+    <li><strong>Always go broad before deep.</strong> Map the whole system, then dive into the hard parts.</li>
+  </ul>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">FINAL</span><span class="etitle">Capstone</span></div>
+    <div class="edesc">Pick any real product (Spotify, Twitter, Airbnb…) and design its core screen end-to-end.</div>
+    <ul>
+      <li><span class="chk"></span><span>Write full RADIO with functional + non-functional requirements.</span></li>
+      <li><span class="chk"></span><span>Justify a rendering strategy from the requirements.</span></li>
+      <li><span class="chk"></span><span>Specify data fetching: pagination type, caching, real-time needs.</span></li>
+      <li><span class="chk"></span><span>List 8+ optimizations, each with a one-line trade-off.</span></li>
+      <li><span class="chk"></span><span>Cover loading/empty/error states for every data view.</span></li>
+      <li><span class="chk"></span><span>Add accessibility, security, and i18n considerations.</span></li>
+      <li><span class="chk"></span><span>Define a performance budget (bundle size + Web Vitals targets).</span></li>
+    </ul>
+  </div>
+
+  <div class="divider"></div>
+  <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🛰️ That's frontend system design end-to-end — from RADIO to rendering, performance, data, real-time, and resilience. Pair it with your HTTP and Architecture courses and you can design a serious frontend from scratch.</p>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+  </main>
+</div>
+
+<script>
+const sections = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('.nav-link')];
+const pbar = document.getElementById('pbar');
+const ptxt = document.getElementById('ptxt');
+function updateActive() {
+  let idx = 0;
+  const mid = window.scrollY + window.innerHeight / 3;
+  sections.forEach((s, i) => { if (s.offsetTop <= mid) idx = i; });
+  links.forEach((l, i) => l.classList.toggle('active', i === idx));
+  ptxt.textContent = `Section ${idx + 1} / ${sections.length}`;
+  pbar.style.width = ((idx + 1) / sections.length * 100) + '%';
+}
+window.addEventListener('scroll', updateActive);
+updateActive();
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.code').querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      const t = btn.textContent; btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = t, 1400);
+    });
+  });
+});
+const ptasks = document.getElementById('ptasks');
+const checks = [...document.querySelectorAll('.chk')];
+function refreshTasks() {
+  const done = checks.filter(c => c.classList.contains('done')).length;
+  ptasks.textContent = `${done} / ${checks.length} tasks`;
+}
+checks.forEach(c => {
+  c.addEventListener('click', () => {
+    c.classList.toggle('done');
+    c.textContent = c.classList.contains('done') ? '✓' : '';
+    c.closest('li').classList.toggle('done', c.classList.contains('done'));
+    refreshTasks();
+  });
+});
+refreshTasks();
+</script>
+</body>
+</html>
