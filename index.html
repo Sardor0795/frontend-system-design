@@ -101,6 +101,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 .ex li:last-child { border-bottom: none; }
 .chk { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all .15s; margin-top: 1px; }
 .chk.done { background: var(--acc3); border-color: var(--acc3); color: #0a0e1a; }
+.chk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .ex li.done span:last-child { text-decoration: line-through; color: var(--txt2); }
 
 .divider { height: 1px; background: var(--border); margin: 40px 0; }
@@ -150,18 +151,19 @@ tr:hover td { background: rgba(255,255,255,.02); }
         <a class="nav-link" href="#s10"><span class="n">10</span>Component & API design</a>
         <a class="nav-link" href="#s11"><span class="n">11</span>A11y · i18n · responsive</a>
         <a class="nav-link" href="#s12"><span class="n">12</span>Security</a>
+        <a class="nav-link" href="#s13"><span class="n">13</span>Resilience &amp; offline</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Practice</div>
-        <a class="nav-link" href="#s13"><span class="n">13</span>Worked examples</a>
-        <a class="nav-link" href="#s14"><span class="n">14</span>Master checklist</a>
+        <a class="nav-link" href="#s14"><span class="n">14</span>Worked examples</a>
+        <a class="nav-link" href="#s15"><span class="n">15</span>Master checklist</a>
       </div>
     </nav>
   </aside>
 
   <main id="main">
     <div class="topbar">
-      <span class="prog-txt" id="ptxt">Section 1 / 15</span>
+      <span class="prog-txt" id="ptxt">Section 1 / 16</span>
       <div class="prog-wrap"><div class="prog-bar" id="pbar"></div></div>
       <span class="prog-txt" id="ptasks">0 tasks</span>
     </div>
@@ -324,7 +326,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
   </table>
 
   <h3>CSR — Client-Side Rendering</h3>
-  <p>The server sends a near-empty HTML shell plus a big JS bundle. The browser runs the JS, which builds the page and fetches data. This is the classic "SPA" (single-page app) model — plain Create-React-App / Vite.</p>
+  <p>The server sends a near-empty HTML shell plus a big JS bundle. The browser runs the JS, which builds the page and fetches data. This is the classic "SPA" (single-page app) model — e.g. plain React + Vite (Create React App, the old default, is deprecated).</p>
   <div class="code">
     <div class="head"><span class="lang">CSR timeline</span></div>
     <pre><code>Browser  →  gets empty &lt;div id="root"&gt;&lt;/div&gt; + bundle.js
@@ -380,7 +382,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
   <ul>
     <li><strong>FCP</strong> (First Contentful Paint) — when <em>any</em> content first appears.</li>
     <li><strong>TTFB</strong> (Time To First Byte) — server response speed; the start of everything.</li>
-    <li><strong>TTI</strong> (Time To Interactive) — when the page is reliably usable (the hydration gap lives here).</li>
+    <li><strong>TTI</strong> (Time To Interactive) — when the page is reliably usable (the hydration gap lives here). Lighthouse dropped it as a scored metric in v10, but the idea is still worth naming.</li>
     <li><strong>TBT</strong> (Total Blocking Time) — how long the main thread was blocked by JS (lab proxy for INP).</li>
   </ul>
 
@@ -434,7 +436,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 <span class="kw">function</span> <span class="fn">App</span>() {
   <span class="kw">return</span> (
     &lt;<span class="tg">Suspense</span> fallback={&lt;<span class="tg">Spinner</span> /&gt;}&gt;
-      &lt;<span class="tg">Dashboard</span> /&gt;   <span class="cmt">// chunk fetched on demand</span>
+      &lt;<span class="tg">Dashboard</span> /&gt;   <span class="cmt">{/* chunk fetched on demand */}</span>
     &lt;/<span class="tg">Suspense</span>&gt;
   )
 }</code></pre>
@@ -527,7 +529,9 @@ tr:hover td { background: rgba(255,255,255,.02); }
 <span class="kw">function</span> <span class="fn">search</span>(q) {
   <span class="var">controller</span>?.<span class="fn">abort</span>()             <span class="cmt">// cancel the previous request</span>
   <span class="var">controller</span> <span class="op">=</span> <span class="kw">new</span> <span class="fn">AbortController</span>()
-  <span class="fn">fetch</span>(<span class="str">`/search?q=</span><span class="op">${</span>q<span class="op">}</span><span class="str">`</span>, { <span class="pr">signal</span>: <span class="var">controller</span>.<span class="pr">signal</span> })
+  <span class="kw">return</span> <span class="fn">fetch</span>(<span class="str">`/search?q=</span><span class="op">${</span><span class="fn">encodeURIComponent</span>(q)<span class="op">}</span><span class="str">`</span>, { <span class="pr">signal</span>: <span class="var">controller</span>.<span class="pr">signal</span> })
+    .<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+    .<span class="fn">catch</span>(e <span class="op">=></span> { <span class="kw">if</span> (e.<span class="pr">name</span> <span class="op">!==</span> <span class="str">'AbortError'</span>) <span class="kw">throw</span> e })  <span class="cmt">// an abort is expected, not a failure</span>
 }</code></pre>
   </div>
 
@@ -573,7 +577,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
     <tr><td>HTTP cache</td><td>Browser, per headers</td><td>API responses, assets (via <code>Cache-Control</code>, <code>ETag</code>)</td></tr>
     <tr><td>Service Worker</td><td>Browser (programmable)</td><td>Offline support, fine-grained control</td></tr>
     <tr><td>In-memory</td><td>JS heap (this session)</td><td>Server state, dedup, instant re-renders</td></tr>
-    <tr><td>localStorage</td><td>Disk, ~5MB, strings</td><td>Tokens, small prefs (survives refresh)</td></tr>
+    <tr><td>localStorage</td><td>Disk, ~5MB, strings</td><td>Small prefs, drafts (survives refresh). Storing auth tokens here is a trade-off — see Security</td></tr>
     <tr><td>IndexedDB</td><td>Disk, large, structured</td><td>Big offline datasets</td></tr>
   </table>
 
@@ -704,13 +708,13 @@ tr:hover td { background: rgba(255,255,255,.02); }
   <div class="code">
     <div class="head"><span class="lang">A clean controlled component API</span></div>
     <pre><code>&lt;<span class="tg">Select</span>
-  value={value}              <span class="cmt"># controlled value</span>
-  onChange={setValue}        <span class="cmt"># change event</span>
+  value={value}              <span class="cmt">// controlled value</span>
+  onChange={setValue}        <span class="cmt">// change event</span>
   options={options}
   placeholder=<span class="str">"Choose…"</span>
   disabled={false}
 /&gt;
-<span class="cmt"># Few, obvious props. No onChange2, no 12 boolean flags.</span></code></pre>
+<span class="cmt">// Few, obvious props. No onChange2, no 12 boolean flags.</span></code></pre>
   </div>
 
   <h3>Design systems at scale</h3>
@@ -755,7 +759,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
   <p>Supporting multiple languages and regions. Key design impacts: never hard-code strings (extract to translation files); handle <strong>RTL</strong> languages (Arabic, Hebrew) which flip the entire layout; format dates, numbers, and currency per locale; and remember translated text can be much longer than English, so layouts must flex.</p>
 
   <h3>Responsive & adaptive design</h3>
-  <p><strong>Mobile-first</strong> is the default: design for small screens, then enhance for larger. Use fluid layouts (fl/grid), relative units, and breakpoints. Consider <strong>adaptive loading</strong> — sending lighter assets or fewer features to low-end devices and slow networks (detected via the Network Information API), so your app is usable on a cheap phone on 3G, not just a flagship on wifi.</p>
+  <p><strong>Mobile-first</strong> is the default: design for small screens, then enhance for larger. Use fluid layouts (flexbox/grid), relative units, and breakpoints. Consider <strong>adaptive loading</strong> — sending lighter assets or fewer features to low-end devices and slow networks (detected via the Network Information API, Chromium-only, or the <code>Save-Data</code> header), so your app is usable on a cheap phone on 3G, not just a flagship on wifi.</p>
 
   <div class="ex">
     <div class="eh"><span class="enum">EX 11</span><span class="etitle">Build for everyone</span></div>
@@ -811,7 +815,87 @@ tr:hover td { background: rgba(255,255,255,.02); }
 
 <!-- 13 -->
 <section id="s13">
-  <div class="tag">Practice · 13</div>
+  <div class="tag">Quality · 13</div>
+  <h2><span class="emoji">🛟</span>Resilience, offline & monitoring</h2>
+  <p class="intro">Networks drop, APIs go down, code throws. A resilient frontend <strong>degrades gracefully instead of white-screening</strong> — and tells you when something broke before users do.</p>
+
+  <h3>Contain crashes: error boundaries</h3>
+  <p>In React, an error thrown while rendering unmounts the <em>whole</em> tree — a bug in one small widget blanks the entire page. An <strong>error boundary</strong> catches it and shows a fallback for just that part. React has no hook for this, so most teams use the <code>react-error-boundary</code> package.</p>
+  <div class="code">
+    <div class="head"><span class="lang">React — one broken widget, not a broken page</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { ErrorBoundary } <span class="kw">from</span> <span class="str">'react-error-boundary'</span>
+
+&lt;<span class="tg">ErrorBoundary</span> fallback={&lt;<span class="tg">p</span>&gt;Recommendations unavailable.&lt;/<span class="tg">p</span>&gt;}&gt;
+  &lt;<span class="tg">Recommendations</span> /&gt;
+&lt;/<span class="tg">ErrorBoundary</span>&gt;</code></pre>
+  </div>
+  <p>Place boundaries around independent regions (sidebar, feed, widgets) plus one at the root as a last resort. They catch render errors only — not errors in event handlers or async code, which you handle with <code>try/catch</code>.</p>
+
+  <h3>Retries, backoff & timeouts</h3>
+  <ul>
+    <li><strong>Retry only what can succeed next time:</strong> network errors, timeouts, 5xx, 429. A 400/401/404 won't fix itself — retrying just adds load.</li>
+    <li><strong>Exponential backoff + jitter:</strong> wait 1s, 2s, 4s… plus a random bit, so 10,000 clients don't all retry at the same instant and hammer a recovering server.</li>
+    <li><strong>Timeouts:</strong> <code>fetch</code> has none by default and can hang forever. Use <code>AbortSignal.timeout(ms)</code>.</li>
+    <li><strong>Only retry safe requests automatically.</strong> Retrying a GET is harmless; retrying "pay $50" needs an idempotency key from the server.</li>
+  </ul>
+  <div class="code">
+    <div class="head"><span class="lang">fetch with timeout, retry & backoff</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">async function</span> <span class="fn">fetchWithRetry</span>(url, tries <span class="op">=</span> <span class="num">3</span>) {
+  <span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; ; i<span class="op">++</span>) {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> res <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(url, { <span class="pr">signal</span>: AbortSignal.<span class="fn">timeout</span>(<span class="num">8000</span>) })
+      <span class="kw">if</span> (res.<span class="pr">status</span> <span class="op">&lt;</span> <span class="num">500</span> <span class="op">&amp;&amp;</span> res.<span class="pr">status</span> <span class="op">!==</span> <span class="num">429</span>) <span class="kw">return</span> res  <span class="cmt">// success or 4xx: don't retry</span>
+      <span class="kw">if</span> (i <span class="op">>=</span> tries <span class="op">-</span> <span class="num">1</span>) <span class="kw">return</span> res
+    } <span class="kw">catch</span> (e) {
+      <span class="kw">if</span> (i <span class="op">>=</span> tries <span class="op">-</span> <span class="num">1</span>) <span class="kw">throw</span> e            <span class="cmt">// network error or timeout, out of tries</span>
+    }
+    <span class="kw">await new</span> <span class="fn">Promise</span>(r <span class="op">=></span> <span class="fn">setTimeout</span>(r, <span class="num">2</span> <span class="op">**</span> i <span class="op">*</span> <span class="num">1000</span> <span class="op">+</span> Math.<span class="fn">random</span>() <span class="op">*</span> <span class="num">300</span>))  <span class="cmt">// backoff + jitter</span>
+  }
+}</code></pre>
+  </div>
+  <div class="note info"><span class="ico">💡</span><div class="body">You rarely write this yourself: TanStack Query retries failed queries 3 times with exponential backoff by default (and does not retry mutations). In a design answer, saying <em>which</em> requests retry and which don't is the signal.</div></div>
+
+  <h3>Offline & flaky networks</h3>
+  <ul>
+    <li><strong>Detect it:</strong> <code>navigator.onLine</code> and the <code>online</code>/<code>offline</code> events. Careful: "online" only means "has a network", not "your server is reachable" — a failed request is the real signal.</li>
+    <li><strong>Service worker caching strategies:</strong> <em>cache-first</em> for hashed static assets, <em>network-first</em> for HTML and fresh data, <em>stale-while-revalidate</em> for things that can be slightly old. Workbox packages these recipes.</li>
+    <li><strong>Offline queue for writes:</strong> save the action locally (IndexedDB), show it optimistically as "pending", and send it when the connection returns. Give each action an id so a resend can't create a duplicate.</li>
+    <li><strong>Tell the user:</strong> a small "You're offline — changes will sync" banner beats silent failure.</li>
+  </ul>
+
+  <h3>Graceful degradation — decide the failure UX up front</h3>
+  <table>
+    <tr><th>What fails</th><th>Bad experience</th><th>Resilient experience</th></tr>
+    <tr><td>Recommendations API</td><td>Whole page errors</td><td>Hide that block; the rest works</td></tr>
+    <tr><td>Image CDN</td><td>Broken-image icons, layout jumps</td><td>Placeholder in reserved space</td></tr>
+    <tr><td>Save request</td><td>Typed text lost</td><td>Keep the draft, show "Retry"</td></tr>
+    <tr><td>Real-time socket</td><td>Silently stale data</td><td>"Reconnecting…" + resync on reconnect</td></tr>
+  </table>
+
+  <h3>Monitoring: know before users tell you</h3>
+  <ul>
+    <li><strong>Error tracking</strong> (Sentry, Datadog, Bugsnag) — captures uncaught errors and unhandled promise rejections with the stack trace, browser, release, and the user's last actions.</li>
+    <li><strong>Source maps</strong> — upload them to the tracker (not to your public site) so minified stack traces point at real lines of code.</li>
+    <li><strong>RUM</strong> — the <code>web-vitals</code> library sends real users' LCP/INP/CLS to analytics, so you see regressions on real devices.</li>
+    <li><strong>Alert on change</strong> — a spike in errors right after a deploy should page someone, and ideally trigger a rollback.</li>
+  </ul>
+  <div class="note pro"><span class="ico">🎯</span><div class="body"><strong>The senior sentence:</strong> "Each widget has its own error boundary; GETs retry with backoff, mutations don't; offline writes queue in IndexedDB with ids for dedup; and we track errors and Web Vitals per release so a bad deploy shows up in minutes."</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 13</span><span class="etitle">Break it on purpose</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Wrap one widget in an error boundary, throw inside it, and confirm the rest of the page still works.</span></li>
+      <li><span class="chk"></span><span>Decide which requests in a shopping app may auto-retry and which must not. Explain why.</span></li>
+      <li><span class="chk"></span><span>Turn on DevTools → Network → Offline and write down what your app shows. Design the better version.</span></li>
+      <li><span class="chk"></span><span>Fill a "what fails → what the user sees" table for a news feed.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ top</a>
+</section>
+
+<!-- 14 -->
+<section id="s14">
+  <div class="tag">Practice · 14</div>
   <h2><span class="emoji">🛠️</span>Worked examples</h2>
   <p class="intro">Theory clicks when applied. Here are three classic prompts walked through with RADIO, showing which concepts from this course you'd deploy and why.</p>
 
@@ -829,9 +913,8 @@ tr:hover td { background: rgba(255,255,255,.02); }
   Component: &lt;Typeahead value onChange onSelect /&gt;
 
 <span class="hl">O</span> • Debounce input (~300ms) — fewer requests
-  • Cache results per query — instant repeat searches
+  • Cache results per query (stale-while-revalidate) — instant repeats
   • AbortController — cancel stale requests (race conditions)
-  • Cache + stale-while-revalidate
   • Keyboard a11y (arrow keys, Enter, aria-activedescendant)
   • Min-length before firing; loading + empty + error states</code></pre>
   </div>
@@ -882,7 +965,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
   <div class="note pro"><span class="ico">🎯</span><div class="body"><strong>Notice the pattern:</strong> R-A-D-I are quick; the value is concentrated in <strong>O</strong>, where you deploy this course's concepts and justify each with a trade-off. That's exactly what's being scored — and exactly how to plan a real feature well.</div></div>
 
   <div class="ex">
-    <div class="eh"><span class="enum">EX 13</span><span class="etitle">Do your own</span></div>
+    <div class="eh"><span class="enum">EX 14</span><span class="etitle">Do your own</span></div>
     <div class="edesc">Pick one and write a full RADIO answer, with at least 6 optimizations in O.</div>
     <ul>
       <li><span class="chk"></span><span>Design an image gallery / Pinterest-style masonry grid.</span></li>
@@ -894,9 +977,9 @@ tr:hover td { background: rgba(255,255,255,.02); }
   <a class="up" href="#top">↑ top</a>
 </section>
 
-<!-- 14 -->
-<section id="s14">
-  <div class="tag">Practice · 14</div>
+<!-- 15 -->
+<section id="s15">
+  <div class="tag">Practice · 15</div>
   <h2><span class="emoji">✅</span>The master checklist</h2>
   <p class="intro">Your one-page mental model. Walk this in any design conversation (or before building any serious feature) and you'll cover what matters.</p>
 
@@ -922,7 +1005,8 @@ tr:hover td { background: rgba(255,255,255,.02); }
    Data         □ caching layers □ stale-while-revalidate
                 □ debounce/throttle □ cancel stale □ optimistic □ prefetch
    Real-time    □ polling / SSE / WebSockets (justify) □ reconnection
-   Resilience   □ loading / empty / error states □ retries □ offline
+   Resilience   □ loading / empty / error states □ error boundaries
+                □ retries + backoff □ timeouts □ offline □ error tracking / RUM
    Quality      □ accessibility □ i18n □ responsive □ security (XSS/CSRF/CSP)
 </code></pre>
   </div>
@@ -986,16 +1070,31 @@ document.querySelectorAll('.copy').forEach(btn => {
 });
 const ptasks = document.getElementById('ptasks');
 const checks = [...document.querySelectorAll('.chk')];
+// Ticks are keyed by task text, so tasks and sections can be reordered freely (editing a task's wording resets its tick).
+const TASKS_KEY = 'fe-sysdesign-course-tasks-v1';
+const taskId = c => c.nextElementSibling.textContent.trim();
+let savedTasks = [];
+try { savedTasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || []; } catch (e) {}
+function setDone(c, done) {
+  c.classList.toggle('done', done);
+  c.textContent = done ? '✓' : '';
+  c.setAttribute('aria-checked', done);
+  c.closest('li').classList.toggle('done', done);
+}
 function refreshTasks() {
-  const done = checks.filter(c => c.classList.contains('done')).length;
-  ptasks.textContent = `${done} / ${checks.length} tasks`;
+  const done = checks.filter(c => c.classList.contains('done'));
+  ptasks.textContent = `${done.length} / ${checks.length} tasks`;
+  localStorage.setItem(TASKS_KEY, JSON.stringify(done.map(taskId)));
 }
 checks.forEach(c => {
-  c.addEventListener('click', () => {
-    c.classList.toggle('done');
-    c.textContent = c.classList.contains('done') ? '✓' : '';
-    c.closest('li').classList.toggle('done', c.classList.contains('done'));
-    refreshTasks();
+  c.setAttribute('role', 'checkbox');
+  c.setAttribute('tabindex', '0');
+  c.setAttribute('aria-label', taskId(c));
+  setDone(c, savedTasks.includes(taskId(c)));
+  const toggle = () => { setDone(c, !c.classList.contains('done')); refreshTasks(); };
+  c.addEventListener('click', toggle);
+  c.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
   });
 });
 refreshTasks();
